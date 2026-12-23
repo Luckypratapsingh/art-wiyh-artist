@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Sketch Pad</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #e9eef5;
+  text-align: center;
+}
+header {
+  background: #202c45;
+  color: white;
+  padding: 20px;
+}
+.toolbar {
+  background: white;
+  padding: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+button {
+  padding: 10px 17px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover {
+  background: #153eaa;
+}
+input {
+  cursor: pointer;
+}
+.canvas-box {
+  padding: 20px;
+}
+canvas {
+  background: white;
+  border: 2px solid #333;
+  width: 100%;
+  max-width: 900px;
+  height: 500px;
+  touch-action: none;
+  cursor: crosshair;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎨 MY SKETCH PAD</h1>
+<p>Create Your Own Drawing</p>
+</header>
+
+<div class="toolbar">
+
+<label>Colour:
+<input type="color" id="color" value="#000000">
+</label>
+
+<label>Brush Size:
+<input type="range" id="size"
+min="1" max="40" value="5">
+</label>
+
+<button onclick="eraser()">Eraser</button>
+
+<button onclick="clearCanvas()">Clear</button>
+
+<button onclick="download()">Download</button>
+
+</div>
+
+<div class="canvas-box">
+<canvas id="canvas"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 900;
+canvas.height = 500;
+
+let drawing = false;
+let currentColor = "#000000";
+let brushSize = 5;
+
+document.getElementById("color").oninput = function() {
+  currentColor = this.value;
+};
+
+document.getElementById("size").oninput = function() {
+  brushSize = this.value;
+};
+
+function getPosition(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * canvas.width / rect.width,
+    y: (e.clientY - rect.top) * canvas.height / rect.height
+  };
+}
+
+canvas.addEventListener("pointerdown", function(e) {
+  drawing = true;
+  canvas.setPointerCapture(e.pointerId);
+  const pos = getPosition(e);
+  ctx.beginPath();
+  ctx.moveTo(pos.x, pos.y);
+});
+
+canvas.addEventListener("pointermove", function(e) {
+  if (!drawing) return;
+
+  const pos = getPosition(e);
+
+  ctx.lineWidth = brushSize;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = currentColor;
+
+  ctx.lineTo(pos.x, pos.y);
+  ctx.stroke();
+});
+
+canvas.addEventListener("pointerup", function() {
+  drawing = false;
+  ctx.beginPath();
+});
+
+canvas.addEventListener("pointercancel", function() {
+  drawing = false;
+});
+
+function eraser() {
+  currentColor = "#ffffff";
+  brushSize = 25;
+  document.getElementById("size").value = 25;
+}
+
+function clearCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function download() {
+  const link = document.createElement("a");
+  link.download = "My-Sketch.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+</script>
+
+</body>
+</html>
